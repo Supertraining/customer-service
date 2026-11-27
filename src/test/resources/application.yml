@@ -1,0 +1,11 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    enabled: false
+demo:
+  admin-password: admin-test-only
+  user-password: user-test-only
+  jwt-secret-base64: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS1mb3ItdGhlLXN1aXRl
