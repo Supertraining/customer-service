@@ -24,7 +24,7 @@ flowchart LR
 
 Usá Java 21 y PowerShell 7. Cloná los repositorios como carpetas hermanas e iniciá cada aplicación desde su propia carpeta y terminal con `./mvnw.cmd spring-boot:run`. El Wrapper descarga Maven y las dependencias en el primer uso.
 
-1. **Config Server.** Configurá `CONFIG_REPO_URI` con la URL Git HTTPS pública de `tp-config-repo`. Comprobá en `http://127.0.0.1:8888/customer-service/default` y en `/product-service/default` que `propertySources` incluya el archivo específico de cada servicio y su puerto.
+1. **Config Server.** Configurá `CONFIG_REPO_URI` con la URL Git HTTPS pública de `tp-config-repo`. Para ensayar con las carpetas locales, usá el comando del README de Config Server. Comprobá en `http://127.0.0.1:8888/customer-service/default` y en `/product-service/default` que `propertySources` incluya el archivo específico de cada servicio y su puerto.
 2. **Eureka Server.** Verificá el [panel de Eureka](http://127.0.0.1:8761/).
 3. **Product Service.** Iniciá con H2 en memoria para la primera demo. Verificá el puerto `8082` y el registro en Eureka.
 4. **Customer Service.** Antes de iniciarlo, configurá dos contraseñas de demo distintas y una clave aleatoria. Usá contraseñas de hasta 72 bytes para BCrypt.
