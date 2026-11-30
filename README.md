@@ -109,6 +109,14 @@ El alta de cliente devuelve un objeto como `{"id":1,"name":"Ana","document":"DEM
 
 ## Demo y pruebas
 
+### Colección de Postman
+
+Importá la [colección del TP final](postman/tp-final-java.postman_collection.json) desde **Import** en Postman Desktop. Incluye las solicitudes de Config Server, Eureka, clientes y productos.
+
+Para ejecutar el flujo completo con **Collection Runner**, seleccioná un entorno con los valores locales `demo_admin_password` y `demo_user_password` que elegiste al iniciar clientes. La colección encadena los JWT y los IDs durante la corrida.
+
+### Verificación desde PowerShell
+
 Con los cuatro procesos activos, ejecutá `./scripts/verify-demo.ps1` desde este repositorio con PowerShell 7. Cargá `DEMO_ADMIN_PASSWORD` y `DEMO_USER_PASSWORD` en esa terminal. El script comprueba los YAML, el registro en Eureka, los permisos y el recorrido REST directo y por Feign.
 
 ### Caída y recuperación de productos

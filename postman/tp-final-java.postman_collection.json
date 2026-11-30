@@ -1,0 +1,930 @@
+{
+  "info": {
+    "name": "TP Final Java · Microservicios",
+    "description": "Pruebas del trabajo final de la diplomatura Java. Ejercita Config Server, Eureka, clientes, productos y la integración por Feign.\n\nIniciá config-server, eureka-server, product-service y customer-service, en ese orden. Esperá a que clientes y productos figuren UP en Eureka. Usá la app de escritorio de Postman o el Desktop Agent para las URLs de loopback.\n\nEn un entorno de Postman, cargá demo_admin_password y demo_user_password como valores locales de tipo secret. Usá las mismas contraseñas que elegiste al arrancar customer-service. Seleccioná ese entorno y ejecutá toda la colección en Collection Runner. La corrida crea un cliente y un producto de prueba. Los JWT y los IDs pasan entre solicitudes como variables locales de esa corrida.\n\nEn los logins individuales podés reemplazar password en Body por la contraseña entre comillas. Para usar Send en solicitudes separadas, colocá los valores de accessToken en admin_jwt y user_jwt en el entorno local. Cargá customer_id y product_id a partir de las altas. Para probar la caída, detené product-service después de crear los datos y repetí la consulta vía Feign. La respuesta esperada es HTTP 503.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Infraestructura",
+      "item": [
+        {
+          "name": "Config Server · customer-service",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{config_url}}/customer-service/default",
+              "host": [
+                "{{config_url}}"
+              ],
+              "path": [
+                "customer-service",
+                "default"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Config Server · product-service",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{config_url}}/product-service/default",
+              "host": [
+                "{{config_url}}"
+              ],
+              "path": [
+                "product-service",
+                "default"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eureka · Servicios registrados",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{eureka_url}}/eureka/apps",
+              "host": [
+                "{{eureka_url}}"
+              ],
+              "path": [
+                "eureka",
+                "apps"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Flujo de punta a punta",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{demo_admin_password_json}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{customer_url}}/auth/login",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user\",\n  \"password\": \"{{demo_user_password_json}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{customer_url}}/auth/login",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cliente · ADMIN",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Demo\",\n  \"document\": \"POSTMAN-DEMO\",\n  \"email\": \"ana@example.test\",\n  \"balance\": 0.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{customer_url}}/customers",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar productos del cliente nuevo · USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_jwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{customer_url}}/customers/{{customer_id}}/products",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers",
+                "{{customer_id}}",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear producto",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Caja de ahorro demo\",\n  \"customerId\": {{customer_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{product_url}}/products",
+              "host": [
+                "{{product_url}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar productos directo",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{product_url}}/products/customer/{{customer_id}}",
+              "host": [
+                "{{product_url}}"
+              ],
+              "path": [
+                "products",
+                "customer",
+                "{{customer_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar productos vía Feign · USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_jwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{customer_url}}/customers/{{customer_id}}/products",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers",
+                "{{customer_id}}",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar clientes · USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_jwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{customer_url}}/customers",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar cliente · USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_jwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{customer_url}}/customers/{{customer_id}}",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers",
+                "{{customer_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar cliente · ADMIN",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Demo Actualizada\",\n  \"document\": \"POSTMAN-DEMO\",\n  \"email\": \"ana@example.test\",\n  \"balance\": 0.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{customer_url}}/customers/{{customer_id}}",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers",
+                "{{customer_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Casos de error",
+      "item": [
+        {
+          "name": "Cliente con email inválido · 400",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Demo\",\n  \"document\": \"POSTMAN-DEMO\",\n  \"email\": \"email-invalido\",\n  \"balance\": 0.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{customer_url}}/customers",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto con ID de cliente decimal · 400",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Producto inválido\",\n  \"customerId\": 1.9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{product_url}}/products",
+              "host": [
+                "{{product_url}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar clientes sin JWT · 401",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{customer_url}}/customers",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alta de cliente con rol USER · 403",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_jwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Demo\",\n  \"document\": \"POSTMAN-DEMO\",\n  \"email\": \"ana@example.test\",\n  \"balance\": 0.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{customer_url}}/customers",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar productos de cliente inexistente · 404",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_jwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{customer_url}}/customers/9223372036854775807/products",
+              "host": [
+                "{{customer_url}}"
+              ],
+              "path": [
+                "customers",
+                "9223372036854775807",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const account = { \"Login ADMIN\": \"admin\", \"Login USER\": \"user\" }[pm.info.requestName];",
+          "if (account) {",
+          "    const variable = `demo_${account}_password`;",
+          "    const escaped = `${variable}_json`;",
+          "    const placeholder = `{{${escaped}}}`;",
+          "    const body = pm.request.body.raw;",
+          "    if (body.includes(placeholder)) {",
+          "        const password = pm.variables.get(variable);",
+          "        if (typeof password !== \"string\" || password.length === 0) {",
+          "            throw new Error(`Escribí la contraseña entre comillas en Body o cargá ${variable} en el entorno local.`);",
+          "        }",
+          "        const json = JSON.stringify(password);",
+          "        pm.variables.set(escaped, body.includes('\"' + placeholder + '\"') ? json.slice(1, -1) : json);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "switch (pm.info.requestName) {",
+          "    case \"Config Server · customer-service\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const sources = pm.response.json().propertySources;",
+          "            pm.test(\"El YAML del servicio está cargado y define el puerto 8081\", function () {",
+          "                pm.expect(sources).to.be.an(\"array\");",
+          "                const own = sources.find(function (source) {",
+          "                    return source.name.replace(/\\\\/g, \"/\").endsWith(\"/customer-service.yml\");",
+          "                });",
+          "                pm.expect(own, \"customer-service.yml\").to.be.an(\"object\");",
+          "                pm.expect(Number(own.source[\"server.port\"])).to.equal(8081);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Config Server · product-service\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const sources = pm.response.json().propertySources;",
+          "            pm.test(\"El YAML del servicio está cargado y define el puerto 8082\", function () {",
+          "                pm.expect(sources).to.be.an(\"array\");",
+          "                const own = sources.find(function (source) {",
+          "                    return source.name.replace(/\\\\/g, \"/\").endsWith(\"/product-service.yml\");",
+          "                });",
+          "                pm.expect(own, \"product-service.yml\").to.be.an(\"object\");",
+          "                pm.expect(Number(own.source[\"server.port\"])).to.equal(8082);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Eureka · Servicios registrados\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const registry = pm.response.json();",
+          "            pm.test(\"Clientes y productos tienen una instancia UP\", function () {",
+          "                const registered = [registry.applications.application].flat().filter(Boolean);",
+          "                [\"CUSTOMER-SERVICE\", \"PRODUCT-SERVICE\"].forEach(function (name) {",
+          "                    const service = registered.find(function (app) { return app.name === name; });",
+          "                    pm.expect(service, name).to.be.an(\"object\");",
+          "                    const instances = [service.instance].flat().filter(Boolean);",
+          "                    pm.expect(instances.some(function (instance) { return instance.status === \"UP\"; }), name).to.equal(true);",
+          "                });",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Login ADMIN\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const result = pm.response.json();",
+          "            pm.test(\"Devuelve un bearer válido por 30 minutos\", function () {",
+          "                pm.expect(result.accessToken).to.be.a(\"string\").and.not.empty;",
+          "                pm.expect(result.tokenType).to.equal(\"Bearer\");",
+          "                pm.expect(result.expiresIn).to.equal(1800);",
+          "            });",
+          "            if (typeof result.accessToken === \"string\" && result.accessToken.length > 0) {",
+          "                pm.variables.set(\"admin_jwt\", result.accessToken);",
+          "            }",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Login USER\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const result = pm.response.json();",
+          "            pm.test(\"Devuelve un bearer válido por 30 minutos\", function () {",
+          "                pm.expect(result.accessToken).to.be.a(\"string\").and.not.empty;",
+          "                pm.expect(result.tokenType).to.equal(\"Bearer\");",
+          "                pm.expect(result.expiresIn).to.equal(1800);",
+          "            });",
+          "            if (typeof result.accessToken === \"string\" && result.accessToken.length > 0) {",
+          "                pm.variables.set(\"user_jwt\", result.accessToken);",
+          "            }",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Crear cliente · ADMIN\": {",
+          "        pm.test(\"HTTP 201\", function () {",
+          "            pm.response.to.have.status(201);",
+          "        });",
+          "        if (pm.response.code === 201) {",
+          "            const customer = pm.response.json();",
+          "            pm.test(\"Devuelve el ID y los datos del cliente\", function () {",
+          "                pm.expect(customer.id).to.be.a(\"number\").and.above(0);",
+          "                pm.expect(customer.name).to.equal(\"Ana Demo\");",
+          "                pm.expect(customer.balance).to.equal(0.10);",
+          "            });",
+          "            if (Number.isInteger(customer.id)) {",
+          "                pm.variables.set(\"customer_id\", String(customer.id));",
+          "            }",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Consultar productos del cliente nuevo · USER\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            pm.test(\"El cliente nuevo todavía no tiene productos\", function () {",
+          "                pm.expect(pm.response.json()).to.deep.equal([]);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Crear producto\": {",
+          "        pm.test(\"HTTP 201\", function () {",
+          "            pm.response.to.have.status(201);",
+          "        });",
+          "        if (pm.response.code === 201) {",
+          "            const product = pm.response.json();",
+          "            pm.test(\"El producto quedó asociado al cliente creado\", function () {",
+          "                pm.expect(product.id).to.be.a(\"number\").and.above(0);",
+          "                pm.expect(product.customerId).to.equal(Number(pm.variables.get(\"customer_id\")));",
+          "            });",
+          "            if (Number.isInteger(product.id)) {",
+          "                pm.variables.set(\"product_id\", String(product.id));",
+          "            }",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Consultar productos directo\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const products = pm.response.json();",
+          "            pm.test(\"Devuelve el producto asociado al cliente de la corrida\", function () {",
+          "                pm.expect(products).to.be.an(\"array\");",
+          "                pm.expect(products.some(function (product) {",
+          "                    return product.id === Number(pm.variables.get(\"product_id\")) &&",
+          "                        product.customerId === Number(pm.variables.get(\"customer_id\"));",
+          "                })).to.equal(true);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Consultar productos vía Feign · USER\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const products = pm.response.json();",
+          "            pm.test(\"Devuelve el producto asociado al cliente de la corrida\", function () {",
+          "                pm.expect(products).to.be.an(\"array\");",
+          "                pm.expect(products.some(function (product) {",
+          "                    return product.id === Number(pm.variables.get(\"product_id\")) &&",
+          "                        product.customerId === Number(pm.variables.get(\"customer_id\"));",
+          "                })).to.equal(true);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Listar clientes · USER\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const customers = pm.response.json();",
+          "            pm.test(\"La lista incluye el cliente creado\", function () {",
+          "                pm.expect(customers).to.be.an(\"array\");",
+          "                pm.expect(customers.some(function (customer) {",
+          "                    return customer.id === Number(pm.variables.get(\"customer_id\"));",
+          "                })).to.equal(true);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Consultar cliente · USER\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const customer = pm.response.json();",
+          "            pm.test(\"La consulta individual devuelve el cliente correcto\", function () {",
+          "                pm.expect(customer.id).to.equal(Number(pm.variables.get(\"customer_id\")));",
+          "                pm.expect(customer.email).to.equal(\"ana@example.test\");",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Actualizar cliente · ADMIN\": {",
+          "        pm.test(\"HTTP 200\", function () {",
+          "            pm.response.to.have.status(200);",
+          "        });",
+          "        if (pm.response.code === 200) {",
+          "            const customer = pm.response.json();",
+          "            pm.test(\"Mantiene el ID y devuelve el nuevo nombre\", function () {",
+          "                pm.expect(customer.id).to.equal(Number(pm.variables.get(\"customer_id\")));",
+          "                pm.expect(customer.name).to.equal(\"Ana Demo Actualizada\");",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Cliente con email inválido · 400\": {",
+          "        pm.test(\"HTTP 400\", function () {",
+          "            pm.response.to.have.status(400);",
+          "        });",
+          "        if (pm.response.code === 400) {",
+          "            pm.test(\"El cuerpo informa el error 400\", function () {",
+          "                pm.expect(pm.response.json().status).to.equal(400);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Producto con ID de cliente decimal · 400\": {",
+          "        pm.test(\"HTTP 400\", function () {",
+          "            pm.response.to.have.status(400);",
+          "        });",
+          "        if (pm.response.code === 400) {",
+          "            pm.test(\"El cuerpo informa el error 400\", function () {",
+          "                pm.expect(pm.response.json().status).to.equal(400);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "    case \"Listar clientes sin JWT · 401\": {",
+          "        pm.test(\"HTTP 401\", function () {",
+          "            pm.response.to.have.status(401);",
+          "        });",
+          "        break;",
+          "    }",
+          "    case \"Alta de cliente con rol USER · 403\": {",
+          "        pm.test(\"HTTP 403\", function () {",
+          "            pm.response.to.have.status(403);",
+          "        });",
+          "        break;",
+          "    }",
+          "    case \"Consultar productos de cliente inexistente · 404\": {",
+          "        pm.test(\"HTTP 404\", function () {",
+          "            pm.response.to.have.status(404);",
+          "        });",
+          "        if (pm.response.code === 404) {",
+          "            pm.test(\"El cuerpo informa el error 404\", function () {",
+          "                pm.expect(pm.response.json().status).to.equal(404);",
+          "            });",
+          "        }",
+          "        break;",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "config_url",
+      "value": "http://127.0.0.1:8888"
+    },
+    {
+      "key": "eureka_url",
+      "value": "http://127.0.0.1:8761"
+    },
+    {
+      "key": "customer_url",
+      "value": "http://127.0.0.1:8081"
+    },
+    {
+      "key": "product_url",
+      "value": "http://127.0.0.1:8082"
+    }
+  ]
+}
