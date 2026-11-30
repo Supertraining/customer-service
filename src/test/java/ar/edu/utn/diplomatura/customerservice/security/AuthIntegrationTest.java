@@ -43,6 +43,18 @@ class AuthIntegrationTest {
     private ProductClient productClient;
 
     @Test
+    void exposesSwaggerAndDocumentsBearerOnlyForProtectedOperations() throws Exception {
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/v3/api-docs/swagger-config")).andExpect(status().isOk());
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
+                .andExpect(jsonPath("$.paths['/auth/login'].post.security").doesNotExist())
+                .andExpect(jsonPath("$.paths['/customers'].get.security[0].bearerAuth").isEmpty())
+                .andExpect(jsonPath("$.paths['/customers/{id}/products'].get.responses['503']").exists());
+    }
+
+    @Test
     void issuesABearerTokenForTheAdmin() throws Exception {
         String admin = login("admin", "admin-test-only");
         String user = login("user", "user-test-only");

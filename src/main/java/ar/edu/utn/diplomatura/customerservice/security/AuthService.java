@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Objects;
 
 @Service
 public class AuthService {
@@ -37,7 +38,7 @@ public class AuthService {
         var authenticated = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()));
         var roles = authenticated.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+                .map(GrantedAuthority::getAuthority).filter(Objects::nonNull)
                 .map(authority -> authority.substring("ROLE_".length()))
                 .toList();
         var issuedAt = Instant.now();
